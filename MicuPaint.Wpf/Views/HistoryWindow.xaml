@@ -1,0 +1,58 @@
+<ui:FluentWindow x:Class="MicuPaint.Views.HistoryWindow"
+                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                 xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+                 xmlns:t="clr-namespace:MicuPaint.Themes"
+                 Title="历史记录"
+                 Width="640" Height="680"
+                 MinWidth="460" MinHeight="420"
+                 WindowStartupLocation="CenterOwner"
+                 ExtendsContentIntoTitleBar="True"
+                 WindowBackdropType="None"
+                 FontFamily="{StaticResource UiFont}"
+                 Background="{DynamicResource SurfaceBrush}">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="58" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0" Background="{DynamicResource SurfaceHeaderBrush}"
+                BorderBrush="{DynamicResource LineSoftBrush}" BorderThickness="0,0,0,1" />
+        <ui:TitleBar Grid.Row="0" Title="" Height="58" VerticalAlignment="Top" ShowMaximize="False" ShowMinimize="False" />
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="24,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False">
+            <ui:SymbolIcon Symbol="History24" FontSize="19" Foreground="{DynamicResource Brand500Brush}" />
+            <TextBlock FontSize="16" FontWeight="SemiBold" Margin="9,0,0,1" VerticalAlignment="Center"
+                       Foreground="{DynamicResource TextStrongBrush}">
+                <Run Text="历史记录 " /><Run x:Name="CountRun" FontSize="12" FontWeight="Normal"
+                                            Foreground="{DynamicResource TextFaintBrush}" />
+            </TextBlock>
+        </StackPanel>
+
+        <Border Grid.Row="1" Style="{StaticResource MutedBlock}" Margin="24,20,24,0" Padding="10">
+            <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,2,0">
+                <StackPanel x:Name="ListPanel" />
+            </ScrollViewer>
+        </Border>
+
+        <StackPanel Grid.Row="2" Margin="24,14,24,20">
+            <Button x:Name="ClearAllBtn" Content="清空全部历史" IsEnabled="False" Style="{StaticResource DangerGhostButton}"
+                    HorizontalAlignment="Stretch" Padding="12,8" Click="ClearAll_Click" />
+            <Grid x:Name="ClearConfirmPanel" Visibility="Collapsed">
+                <TextBlock x:Name="ClearConfirmText" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center"
+                           Foreground="{DynamicResource Rose600Brush}" />
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Content="取消" Style="{StaticResource DangerGhostButton}" Click="ClearCancel_Click" Margin="0,0,6,0" />
+                    <Button Content="确认清空" Style="{StaticResource BtnBase}" Click="ClearConfirm_Click"
+                            Background="{DynamicResource Rose600Brush}" Foreground="White" BorderThickness="0"
+                            FontSize="12" Padding="12,6"
+                            t:Ui.CornerRadius="7" />
+                </StackPanel>
+            </Grid>
+            <TextBlock Margin="0,9,0,0" FontSize="11" TextWrapping="Wrap" LineHeight="16"
+                       Foreground="{DynamicResource TextFaintBrush}"
+                       Text="仅保存最近 20 条 prompt + 参数 + 图片到本地；URL 图片只记链接，Base64 图片落盘到缓存目录。点击「复用」可把 prompt 填回输入框。" />
+        </StackPanel>
+    </Grid>
+</ui:FluentWindow>

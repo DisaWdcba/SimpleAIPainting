@@ -1,0 +1,90 @@
+<ui:FluentWindow x:Class="MicuPaint.Views.MaskEditorWindow"
+                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                 xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+                 xmlns:t="clr-namespace:MicuPaint.Themes"
+                 Title="涂抹编辑"
+                 Width="760" Height="680"
+                 MinWidth="520" MinHeight="460"
+                 WindowStartupLocation="CenterOwner"
+                 ExtendsContentIntoTitleBar="True"
+                 WindowBackdropType="None"
+                 FontFamily="{StaticResource UiFont}"
+                 Background="{DynamicResource SurfaceBrush}">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="58" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0" Background="{DynamicResource SurfaceHeaderBrush}"
+                BorderBrush="{DynamicResource LineSoftBrush}" BorderThickness="0,0,0,1" />
+        <ui:TitleBar Grid.Row="0" Title="" Height="58" VerticalAlignment="Top" ShowMaximize="False" ShowMinimize="False" />
+        <Grid Grid.Row="0" Margin="24,0,150,0">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center" IsHitTestVisible="False">
+                <ui:SymbolIcon Symbol="Edit24" FontSize="18" Foreground="{DynamicResource Brand500Brush}" />
+                <TextBlock x:Name="TitleText" FontSize="15" FontWeight="SemiBold" Margin="9,0,0,1" VerticalAlignment="Center"
+                           Foreground="{DynamicResource TextStrongBrush}" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                <Button Content="清除涂抹" Style="{StaticResource DangerGhostButton}" Click="ClearMask_Click" />
+                <Button Content="完成" Style="{StaticResource PrimaryButton}" FontSize="12" FontWeight="SemiBold"
+                        Padding="16,6" t:Ui.CornerRadius="7" Margin="8,0,0,0" Click="Done_Click" />
+            </StackPanel>
+        </Grid>
+
+        <!-- 画布区（bg-slate-50 ring-1 → 内层白底） -->
+        <Border Grid.Row="1" Margin="24,18,24,0" CornerRadius="16" Padding="10"
+                Background="{DynamicResource SurfaceMutedBrush}"
+                BorderBrush="{DynamicResource LineBrush}" BorderThickness="1">
+            <Border Background="{DynamicResource CheckerboardBrush}" CornerRadius="10" t:Ui.ClipRadius="10"
+                    HorizontalAlignment="Center" VerticalAlignment="Center">
+                <Grid x:Name="CanvasHost">
+                    <Image x:Name="EditImage" Stretch="Uniform" StretchDirection="DownOnly" />
+                    <InkCanvas x:Name="Ink" Background="Transparent" EditingMode="Ink" Cursor="Cross" />
+                </Grid>
+            </Border>
+        </Border>
+
+        <!-- 工具栏 -->
+        <WrapPanel Grid.Row="2" Margin="24,14,24,18" VerticalAlignment="Center">
+            <Border Background="{DynamicResource SurfaceSunkenBrush}" CornerRadius="10" Padding="3" Margin="0,0,10,0">
+                <StackPanel Orientation="Horizontal">
+                    <RadioButton x:Name="BrushBtn" GroupName="tool" IsChecked="True" Checked="Tool_Changed"
+                                 Style="{StaticResource ToolRadio}">
+                        <StackPanel Orientation="Horizontal">
+                            <ui:SymbolIcon Symbol="Edit24" FontSize="13" />
+                            <TextBlock Text="笔刷" Margin="5,0,0,0" />
+                        </StackPanel>
+                    </RadioButton>
+                    <RadioButton x:Name="EraserBtn" GroupName="tool" Checked="Tool_Changed" Margin="2,0,0,0"
+                                 Style="{StaticResource ToolRadio}">
+                        <StackPanel Orientation="Horizontal">
+                            <ui:SymbolIcon Symbol="Eraser24" FontSize="13" />
+                            <TextBlock Text="擦除" Margin="5,0,0,0" />
+                        </StackPanel>
+                    </RadioButton>
+                </StackPanel>
+            </Border>
+            <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1"
+                    CornerRadius="10" Padding="12,2" Margin="0,0,14,0">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="粗细" FontSize="12" VerticalAlignment="Center"
+                               Foreground="{DynamicResource TextMutedBrush}" />
+                    <Slider x:Name="BrushSlider" Width="130" Minimum="8" Maximum="100" Value="32"
+                            IsSnapToTickEnabled="True" TickFrequency="1"
+                            Margin="10,0" VerticalAlignment="Center" ValueChanged="BrushSlider_Changed" />
+                    <TextBlock x:Name="BrushSizeLabel" Text="32" FontSize="12" FontFamily="{StaticResource MonoFont}"
+                               Width="24" TextAlignment="Right" VerticalAlignment="Center"
+                               Foreground="{DynamicResource TextBodyBrush}" />
+                </StackPanel>
+            </Border>
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,6">
+                <Border Width="12" Height="12" CornerRadius="3" Background="#8CEF4444" VerticalAlignment="Center" />
+                <TextBlock Text="红色区域 = 允许 AI 修改的区域" FontSize="12" VerticalAlignment="Center"
+                           Margin="7,0,0,0" Foreground="{DynamicResource TextFaintBrush}" />
+            </StackPanel>
+        </WrapPanel>
+    </Grid>
+</ui:FluentWindow>

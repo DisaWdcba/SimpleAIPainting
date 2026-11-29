@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="MicuPaint">
+      <HintPath>../../MicuPaint.Wpf/bin/Debug/net8.0-windows/MicuPaint.dll</HintPath>
+    </Reference>
+    <Reference Include="Wpf.Ui">
+      <HintPath>../../MicuPaint.Wpf/bin/Debug/net8.0-windows/Wpf.Ui.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+</Project>

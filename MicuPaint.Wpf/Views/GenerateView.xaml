@@ -1,0 +1,312 @@
+<UserControl x:Class="MicuPaint.Views.GenerateView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:t="clr-namespace:MicuPaint.Themes">
+    <UserControl.Resources>
+        <!-- 输入卡片：focus-within → 品牌色描边（focus-within:border-brand-400） -->
+        <Style x:Key="ComposerShell" TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="20" />
+            <Style.Triggers>
+                <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                    <Setter Property="BorderBrush" Value="{DynamicResource Brand400Brush}" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="ComposerRing" TargetType="Border">
+            <Setter Property="CornerRadius" Value="24" />
+            <Setter Property="BorderThickness" Value="4" />
+            <Setter Property="Margin" Value="-4" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="IsHitTestVisible" Value="False" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsKeyboardFocusWithin, ElementName=ComposerCard}" Value="True">
+                    <Setter Property="BorderBrush" Value="{DynamicResource BrandRingBrush}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- 调试卡（<details>）：标题行可点击展开 -->
+        <Style x:Key="DebugExpander" TargetType="Expander">
+            <Setter Property="OverridesDefaultStyle" Value="True" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Expander">
+                        <Border CornerRadius="16" Background="{DynamicResource SurfaceBrush}"
+                                BorderBrush="{DynamicResource LineBrush}" BorderThickness="1">
+                            <DockPanel>
+                                <ToggleButton DockPanel.Dock="Top" Cursor="Hand" FocusVisualStyle="{x:Null}"
+                                              IsChecked="{Binding IsExpanded, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
+                                    <ToggleButton.Template>
+                                        <ControlTemplate TargetType="ToggleButton">
+                                            <Border x:Name="Hd" Background="Transparent" CornerRadius="16" Padding="18,12">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <Path x:Name="Arrow" Width="6" Height="10" Stretch="Uniform"
+                                                          Data="M0,0 L5,5 L0,10" StrokeThickness="1.8"
+                                                          Stroke="{DynamicResource TextFaintBrush}" VerticalAlignment="Center"
+                                                          RenderTransformOrigin="0.5,0.5">
+                                                        <Path.RenderTransform>
+                                                            <RotateTransform x:Name="Rot" Angle="0" />
+                                                        </Path.RenderTransform>
+                                                    </Path>
+                                                    <TextBlock Text="开发调试：最后一次请求原始响应" Margin="10,0,0,0"
+                                                               FontSize="12" FontWeight="Bold"
+                                                               Foreground="{DynamicResource TextMutedBrush}" />
+                                                </StackPanel>
+                                            </Border>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter TargetName="Hd" Property="Background" Value="{DynamicResource SurfaceMutedBrush}" />
+                                                </Trigger>
+                                                <Trigger Property="IsChecked" Value="True">
+                                                    <Setter TargetName="Arrow" Property="RenderTransform">
+                                                        <Setter.Value>
+                                                            <RotateTransform Angle="90" />
+                                                        </Setter.Value>
+                                                    </Setter>
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </ToggleButton.Template>
+                                </ToggleButton>
+                                <Border x:Name="Body" Visibility="Collapsed" BorderThickness="0,1,0,0" Padding="14"
+                                        BorderBrush="{DynamicResource LineBrush}" Background="{DynamicResource SurfaceMutedBrush}"
+                                        CornerRadius="0,0,16,16">
+                                    <ContentPresenter />
+                                </Border>
+                            </DockPanel>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsExpanded" Value="True">
+                                <Setter TargetName="Body" Property="Visibility" Value="Visible" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid Margin="24,22,24,20" MaxWidth="920">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- 工作台大卡片（bg-white rounded-3xl shadow-float ring-1 ring-slate-900/5）；阴影放在独立层，避免影响内容渲染 -->
+        <Border Grid.Row="0" CornerRadius="24" Background="{DynamicResource SurfaceBrush}"
+                Effect="{StaticResource ShadowFloat}" />
+        <Border Grid.Row="0" CornerRadius="24" BorderThickness="1"
+                Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource LineBrush}">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <!-- 卡片头 -->
+                <Border Grid.Row="0" Padding="22,13" BorderThickness="0,0,0,1"
+                        BorderBrush="{DynamicResource LineSoftBrush}"
+                        Background="{DynamicResource SurfaceHeaderBrush}"
+                        CornerRadius="23,23,0,0">
+                    <Grid>
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Ellipse Width="8" Height="8" Fill="{DynamicResource EmeraldBrush}" VerticalAlignment="Center">
+                                <Ellipse.Effect>
+                                    <DropShadowEffect Color="#10B981" BlurRadius="6" ShadowDepth="0" Opacity="0.6" />
+                                </Ellipse.Effect>
+                            </Ellipse>
+                            <TextBlock Text="工作台" FontWeight="SemiBold" FontSize="14" Margin="9,0,0,0"
+                                       Foreground="{DynamicResource TextBodyBrush}" />
+                        </StackPanel>
+                        <Button HorizontalAlignment="Right" Style="{StaticResource DangerGhostButton}" Click="ClearChat_Click">
+                            <StackPanel Orientation="Horizontal">
+                                <ui:SymbolIcon Symbol="Delete24" FontSize="13" />
+                                <TextBlock Text="清空记录" Margin="5,0,0,0" />
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+                </Border>
+
+                <!-- 聊天区 -->
+                <ScrollViewer Grid.Row="1" x:Name="ChatScroll" VerticalScrollBarVisibility="Auto"
+                              Padding="24,20,24,8">
+                    <StackPanel x:Name="ChatPanel" />
+                </ScrollViewer>
+
+                <!-- 空状态 -->
+                <StackPanel Grid.Row="1" x:Name="EmptyState" HorizontalAlignment="Center"
+                            VerticalAlignment="Center" IsHitTestVisible="False">
+                    <Border Width="80" Height="80" CornerRadius="18" HorizontalAlignment="Center"
+                            Background="{DynamicResource EmptyTileBrush}"
+                            BorderBrush="{DynamicResource LineBrush}" BorderThickness="1">
+                        <ui:SymbolIcon Symbol="Image24" FontSize="40"
+                                       Foreground="{DynamicResource TextGhostBrush}" />
+                    </Border>
+                    <TextBlock Text="输入提示词开始生成图片" FontSize="15" FontWeight="Medium"
+                               HorizontalAlignment="Center" Margin="0,16,0,0"
+                               Foreground="{DynamicResource TextMutedBrush}" />
+                    <TextBlock Text="文生图 · 图生图 · 涂抹编辑" FontSize="13"
+                               HorizontalAlignment="Center" Margin="0,6,0,0"
+                               Foreground="{DynamicResource TextFaintBrush}" />
+                </StackPanel>
+
+                <!-- 参考图浮窗（图生图） -->
+                <Grid Grid.Row="1" x:Name="AttachPanel" Visibility="Collapsed"
+                      Width="300" MaxHeight="460"
+                      HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,16,12">
+                    <Border CornerRadius="16" Background="{DynamicResource SurfaceBrush}" Effect="{StaticResource Shadow2xl}" />
+                    <Border CornerRadius="16" BorderThickness="1" Padding="12,10,12,12"
+                            Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource LineBrush}">
+                        <DockPanel>
+                            <Grid DockPanel.Dock="Top" Margin="2,0,0,8">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <ui:SymbolIcon Symbol="Attach24" FontSize="13"
+                                                   Foreground="{DynamicResource TextMutedBrush}" />
+                                    <TextBlock FontSize="11.5" FontWeight="SemiBold" Margin="6,0,0,0"
+                                               Foreground="{DynamicResource TextMutedBrush}">
+                                        <Run Text="参考图" /><Run x:Name="AttachCountRun" FontFamily="{StaticResource MonoFont}"
+                                                                  Foreground="{DynamicResource Brand600Brush}" />
+                                    </TextBlock>
+                                </StackPanel>
+                                <Button HorizontalAlignment="Right" Content="清空" Style="{StaticResource TextDangerButton}"
+                                        Click="AttachClear_Click" ToolTip="清空所有参考图" />
+                            </Grid>
+                            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                <StackPanel>
+                                    <UniformGrid x:Name="AttachGrid" Columns="3" />
+                                    <!-- 批处理模式（≥2 张时显示） -->
+                                    <Border x:Name="BatchPanel" Visibility="Collapsed" Margin="0,10,0,0"
+                                            CornerRadius="12" Padding="10,9"
+                                            Background="{DynamicResource AmberSoftBrush}"
+                                            BorderBrush="{DynamicResource AmberLineBrush}" BorderThickness="1">
+                                        <StackPanel>
+                                            <CheckBox x:Name="BatchCheck" Checked="BatchCheck_Touched" Unchecked="BatchCheck_Touched"
+                                                      MinHeight="0" Padding="6,0,0,0">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <ui:SymbolIcon Symbol="Box24" FontSize="13" Foreground="{DynamicResource AmberTextBrush}" />
+                                                    <TextBlock Text="批处理模式 · 每张图独立请求" FontSize="12" FontWeight="SemiBold"
+                                                               Margin="5,0,0,0" Foreground="{DynamicResource AmberTextBrush}"
+                                                               TextWrapping="Wrap" />
+                                                </StackPanel>
+                                            </CheckBox>
+                                            <TextBlock x:Name="BatchHint" FontSize="11" Margin="28,3,0,0" TextWrapping="Wrap"
+                                                       LineHeight="16" Foreground="{DynamicResource AmberTextBrush}" Opacity="0.8" />
+                                        </StackPanel>
+                                    </Border>
+                                </StackPanel>
+                            </ScrollViewer>
+                        </DockPanel>
+                    </Border>
+                </Grid>
+
+                <!-- 输入区（卡片主角） -->
+                <Border Grid.Row="2" Padding="16,10,16,12" BorderThickness="0,1,0,0"
+                        BorderBrush="{DynamicResource LineSoftBrush}">
+                    <StackPanel>
+                        <Grid>
+                            <Border Style="{StaticResource ComposerRing}" />
+                            <Border CornerRadius="20" Background="{DynamicResource SurfaceBrush}">
+                                <Border.Effect>
+                                    <DropShadowEffect Color="#0F172A" BlurRadius="24" ShadowDepth="6" Direction="270" Opacity="0.09" />
+                                </Border.Effect>
+                            </Border>
+                            <Border x:Name="ComposerCard" Style="{StaticResource ComposerShell}" Padding="14,12,10,9">
+                                <StackPanel>
+                                    <TextBox x:Name="PromptBox" Style="{StaticResource BareTextBox}"
+                                             MinHeight="48" MaxHeight="150" Padding="2,2"
+                                             AcceptsReturn="True" TextWrapping="Wrap"
+                                             VerticalContentAlignment="Top"
+                                             VerticalScrollBarVisibility="Auto"
+                                             FontSize="15"
+                                             t:Ui.Placeholder="描述你要生成的画面内容…（Shift + Enter 换行）"
+                                             PreviewKeyDown="PromptBox_PreviewKeyDown" />
+                                    <!-- 紧凑参数条 -->
+                                    <DockPanel Margin="-4,8,0,0">
+                                        <Button DockPanel.Dock="Right" x:Name="SendBtn" ToolTip="发送（Enter）"
+                                                Style="{StaticResource SendButton}" Click="Send_Click">
+                                            <ui:SymbolIcon Symbol="ArrowRight24" />
+                                        </Button>
+                                        <Button DockPanel.Dock="Right" x:Name="AttachBtn" ToolTip="添加参考图（图生图）· 也可直接拖入或粘贴图片"
+                                                Style="{StaticResource ComposerIconButton}" Margin="0,0,7,0"
+                                                Click="Attach_Click">
+                                            <ui:SymbolIcon Symbol="Attach24" />
+                                        </Button>
+                                        <WrapPanel VerticalAlignment="Center">
+                                            <ComboBox x:Name="SizeCombo" Style="{StaticResource ChipComboBox}" MaxWidth="230"
+                                                      SelectionChanged="SizeCombo_SelectionChanged" ToolTip="尺寸" />
+                                            <Border x:Name="CustomSizeShell" Style="{StaticResource FieldShell}" CornerRadius="8"
+                                                    Margin="2,0,4,0" Visibility="Collapsed" VerticalAlignment="Center">
+                                                <TextBox x:Name="CustomSizeBox" Style="{StaticResource BareTextBox}" Width="130"
+                                                         FontSize="12" FontFamily="{StaticResource MonoFont}" Padding="8,4"
+                                                         t:Ui.Placeholder="W×H · 16倍数 ≤3840"
+                                                         LostFocus="CustomSizeBox_LostFocus" />
+                                            </Border>
+                                            <ComboBox x:Name="QualityCombo" Style="{StaticResource ChipComboBox}" ToolTip="质量">
+                                                <ComboBoxItem Content="质量 auto" Tag="auto" IsSelected="True" />
+                                                <ComboBoxItem Content="质量 high" Tag="high" />
+                                                <ComboBoxItem Content="质量 medium" Tag="medium" />
+                                                <ComboBoxItem Content="质量 low" Tag="low" />
+                                            </ComboBox>
+                                            <ComboBox x:Name="FormatCombo" Style="{StaticResource ChipComboBox}" ToolTip="输出格式">
+                                                <ComboBoxItem Content="PNG" Tag="png" IsSelected="True" />
+                                                <ComboBoxItem Content="JPEG" Tag="jpeg" />
+                                                <ComboBoxItem Content="WEBP" Tag="webp" />
+                                            </ComboBox>
+                                            <Border x:Name="NShell" CornerRadius="8" BorderThickness="1" Padding="9,0,4,0"
+                                                    VerticalAlignment="Center" Cursor="IBeam" ToolTip="数量">
+                                                <Border.Style>
+                                                    <Style TargetType="Border">
+                                                        <Setter Property="Background" Value="Transparent" />
+                                                        <Setter Property="BorderBrush" Value="Transparent" />
+                                                        <Style.Triggers>
+                                                            <Trigger Property="IsMouseOver" Value="True">
+                                                                <Setter Property="Background" Value="{DynamicResource SurfaceMutedBrush}" />
+                                                                <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
+                                                            </Trigger>
+                                                            <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                                                                <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+                                                                <Setter Property="BorderBrush" Value="{DynamicResource Brand400Brush}" />
+                                                            </Trigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Border.Style>
+                                                <StackPanel Orientation="Horizontal">
+                                                    <TextBlock Text="N" FontSize="10.5" FontWeight="SemiBold" VerticalAlignment="Center"
+                                                               Foreground="{DynamicResource TextFaintBrush}" />
+                                                    <TextBox x:Name="NBox" Style="{StaticResource BareTextBox}" Width="34"
+                                                             FontSize="12" FontFamily="{StaticResource MonoFont}" Padding="0,5"
+                                                             HorizontalContentAlignment="Center" Text="1" MaxLength="2"
+                                                             Foreground="{DynamicResource TextBodyBrush}"
+                                                             PreviewTextInput="NBox_PreviewTextInput"
+                                                             PreviewKeyDown="NBox_PreviewKeyDown"
+                                                             PreviewMouseWheel="NBox_PreviewMouseWheel"
+                                                             LostFocus="NBox_LostFocus" />
+                                                </StackPanel>
+                                            </Border>
+                                        </WrapPanel>
+                                    </DockPanel>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                        <TextBlock x:Name="GenStatus" HorizontalAlignment="Center" Margin="0,8,0,0" Visibility="Collapsed"
+                                   FontSize="12" FontWeight="Medium" TextWrapping="Wrap" TextAlignment="Center" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </Border>
+
+        <!-- 开发调试（默认隐藏，出错时展开） -->
+        <Expander Grid.Row="1" x:Name="DebugCard" Visibility="Collapsed" Margin="0,14,0,0"
+                  Style="{StaticResource DebugExpander}">
+            <TextBox x:Name="DebugText" IsReadOnly="True" Style="{StaticResource BareTextBox}"
+                     TextWrapping="Wrap" FontFamily="{StaticResource MonoFont}" FontSize="11.5"
+                     Foreground="{DynamicResource TextBodyBrush}"
+                     MaxHeight="240" Padding="0" VerticalScrollBarVisibility="Auto" Text="（尚未请求）" />
+        </Expander>
+    </Grid>
+</UserControl>

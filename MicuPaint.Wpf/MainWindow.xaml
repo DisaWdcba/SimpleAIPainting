@@ -1,0 +1,99 @@
+<ui:FluentWindow x:Class="MicuPaint.MainWindow"
+                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                 xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+                 xmlns:views="clr-namespace:MicuPaint.Views"
+                 Title="抹茶画图"
+                 Width="1180" Height="840"
+                 MinWidth="820" MinHeight="600"
+                 WindowStartupLocation="CenterScreen"
+                 ExtendsContentIntoTitleBar="True"
+                 WindowBackdropType="None"
+                 FontFamily="{StaticResource UiFont}"
+                 Background="{DynamicResource AppBackgroundBrush}"
+                 AllowDrop="True">
+    <Grid>
+        <!-- 装饰背景（对应网页版 .bg-gradient-blob / .bg-pattern，z-index:-1） -->
+        <Grid IsHitTestVisible="False" ClipToBounds="True">
+            <Rectangle Fill="{DynamicResource DotPatternBrush}" Opacity="0.9" />
+            <Ellipse Width="1000" Height="700" Fill="{DynamicResource BlobBrush}"
+                     HorizontalAlignment="Left" VerticalAlignment="Top" Margin="-280,-260,0,0" />
+        </Grid>
+
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="60" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <!-- Header（sticky bg-white/80 border-b shadow-sm）：标题栏与头部合为一行 -->
+            <Border Grid.Row="0" Background="{DynamicResource HeaderBarBrush}"
+                    BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,0,0,1">
+                <Border.Effect>
+                    <DropShadowEffect Color="#0F172A" BlurRadius="6" ShadowDepth="1" Direction="270" Opacity="0.05" />
+                </Border.Effect>
+            </Border>
+
+            <!-- WPF UI 的原生命中测试只放行 Header 内的控件，其余标题栏区域用于拖动。 -->
+            <ui:TitleBar Grid.Row="0" x:Name="AppTitleBar" Title="" Height="60" VerticalAlignment="Top">
+                <ui:TitleBar.Header>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,18,0">
+                        <!-- Tab 切换（bg-slate-100/80 p-1 rounded-xl） -->
+                        <Border Background="{DynamicResource SurfaceSunkenBrush}" BorderBrush="{DynamicResource LineBrush}"
+                                BorderThickness="1" CornerRadius="12" Padding="4" Margin="0,0,10,0">
+                            <StackPanel Orientation="Horizontal">
+                                <RadioButton x:Name="TabGenerateBtn" Content="API 生成" GroupName="MainTab"
+                                             Style="{StaticResource SegmentRadio}" IsChecked="True"
+                                             Checked="TabGenerate_Click" />
+                                <RadioButton x:Name="TabDecodeBtn" Content="Base64 解析" GroupName="MainTab"
+                                             Style="{StaticResource SegmentRadio}" Margin="2,0,0,0"
+                                             Checked="TabDecode_Click" />
+                            </StackPanel>
+                        </Border>
+                        <Button x:Name="SettingsBtn" Style="{StaticResource IconButton}" ToolTip="设置"
+                                AutomationProperties.Name="设置" Click="OpenSettings_Click" Margin="0,0,8,0">
+                            <ui:SymbolIcon Symbol="Settings24" />
+                        </Button>
+                        <Button x:Name="HistoryBtn" Style="{StaticResource IconButton}" ToolTip="历史记录"
+                                AutomationProperties.Name="历史记录" Click="OpenHistory_Click" Margin="0,0,8,0">
+                            <ui:SymbolIcon Symbol="History24" />
+                        </Button>
+                        <Button x:Name="AboutBtn" Style="{StaticResource IconButton}" ToolTip="关于"
+                                AutomationProperties.Name="关于" Click="OpenAbout_Click">
+                            <ui:SymbolIcon Symbol="Info24" />
+                        </Button>
+                    </StackPanel>
+                </ui:TitleBar.Header>
+            </ui:TitleBar>
+
+            <StackPanel Grid.Row="0" Margin="22,0,0,0" Orientation="Horizontal" VerticalAlignment="Center"
+                        HorizontalAlignment="Left" IsHitTestVisible="False">
+                <Grid Width="32" Height="32">
+                    <Border CornerRadius="11" Background="{DynamicResource SurfaceBrush}">
+                        <Border.Effect>
+                            <DropShadowEffect Color="{DynamicResource Brand500Color}" BlurRadius="10" ShadowDepth="3"
+                                              Direction="270" Opacity="0.25" />
+                        </Border.Effect>
+                    </Border>
+                    <Border CornerRadius="11" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1">
+                        <Border.Background>
+                            <ImageBrush Stretch="UniformToFill">
+                                <ImageBrush.ImageSource>
+                                    <BitmapImage UriSource="pack://application:,,,/Assets/app.png" DecodePixelWidth="96" />
+                                </ImageBrush.ImageSource>
+                            </ImageBrush>
+                        </Border.Background>
+                    </Border>
+                </Grid>
+                <TextBlock Text="抹茶画图" FontSize="16" FontWeight="SemiBold" Margin="12,0,0,1"
+                           VerticalAlignment="Center" Foreground="{DynamicResource TextStrongBrush}" />
+            </StackPanel>
+
+            <!-- Content -->
+            <Grid Grid.Row="1">
+                <views:GenerateView x:Name="GeneratePanel" />
+                <ContentPresenter x:Name="DecodeHost" Visibility="Collapsed" />
+            </Grid>
+        </Grid>
+    </Grid>
+</ui:FluentWindow>

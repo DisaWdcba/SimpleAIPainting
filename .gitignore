@@ -1,0 +1,22 @@
+# Build outputs and IDE state
+[Bb]in/
+[Oo]bj/
+.vs/
+*.user
+*.suo
+/dist/
+/artifacts/
+
+# Local working files and application data
+/.claude/
+/.env
+/.env.*
+settings.json
+settings.local.json
+history.json
+cache/
+/scroll.ps1
+/verify.ps1
+/seedream-watermark-false.py
+/seedream-watermark-false-result.jpeg
+/MicuPaint.Wpf/matcha-image-20260711-beta.html

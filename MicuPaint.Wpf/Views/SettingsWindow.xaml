@@ -1,0 +1,339 @@
+<ui:FluentWindow x:Class="MicuPaint.Views.SettingsWindow"
+                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                 xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+                 xmlns:t="clr-namespace:MicuPaint.Themes"
+                 Title="设置"
+                 Width="640" Height="760"
+                 MinWidth="500" MinHeight="480"
+                 WindowStartupLocation="CenterOwner"
+                 ExtendsContentIntoTitleBar="True"
+                 WindowBackdropType="None"
+                 FontFamily="{StaticResource UiFont}"
+                 Background="{DynamicResource SurfaceBrush}">
+    <Window.Resources>
+        <!-- 色卡样式：选中 = 品牌色描边 + 打勾 -->
+        <Style x:Key="AccentSwatch" TargetType="RadioButton">
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Margin" Value="3,0" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="Card" CornerRadius="10" Padding="10,9"
+                                BorderThickness="1.5" BorderBrush="{DynamicResource LineBrush}"
+                                Background="{DynamicResource SurfaceBrush}">
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                <Grid>
+                                    <Ellipse Width="18" Height="18" Fill="{Binding Tag.C500Brush, RelativeSource={RelativeSource TemplatedParent}}" />
+                                    <ui:SymbolIcon x:Name="Check" Symbol="Checkmark24" FontSize="11"
+                                                   Foreground="White" Visibility="Collapsed" />
+                                </Grid>
+                                <TextBlock Text="{Binding Tag.Label, RelativeSource={RelativeSource TemplatedParent}}"
+                                           FontSize="12.5" FontWeight="Medium" Margin="8,0,0,0" VerticalAlignment="Center"
+                                           Foreground="{DynamicResource TextBodyBrush}" />
+                            </StackPanel>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Card" Property="BorderBrush" Value="{DynamicResource LineStrongBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Card" Property="BorderBrush"
+                                        Value="{Binding Tag.C500Brush, RelativeSource={RelativeSource TemplatedParent}}" />
+                                <Setter TargetName="Check" Property="Visibility" Value="Visible" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="RowTitle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="13.5" />
+            <Setter Property="FontWeight" Value="Medium" />
+            <Setter Property="Foreground" Value="{DynamicResource TextStrongBrush}" />
+        </Style>
+        <Style x:Key="RowDesc" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Margin" Value="0,3,0,0" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="58" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- modal-card-header -->
+        <Border Grid.Row="0" Background="{DynamicResource SurfaceHeaderBrush}"
+                BorderBrush="{DynamicResource LineSoftBrush}" BorderThickness="0,0,0,1" />
+        <ui:TitleBar Grid.Row="0" Title="" Height="58" VerticalAlignment="Top" ShowMaximize="False" ShowMinimize="False" />
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="24,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False">
+            <ui:SymbolIcon Symbol="Settings24" FontSize="19" Foreground="{DynamicResource Brand500Brush}" />
+            <TextBlock Text="设置" FontSize="16" FontWeight="SemiBold" Margin="9,0,0,1" VerticalAlignment="Center"
+                       Foreground="{DynamicResource TextStrongBrush}" />
+        </StackPanel>
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="24,20,24,24">
+            <StackPanel>
+
+                <!-- ============ API 配置 ============ -->
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                    <ui:SymbolIcon Symbol="Key24" FontSize="14" Foreground="{DynamicResource TextFaintBrush}" />
+                    <TextBlock Text="API 配置" Style="{StaticResource SectionTitle}" Margin="6,0,0,0" />
+                </StackPanel>
+
+                <TextBlock Text="BASE URL" Style="{StaticResource FieldLabel}" />
+                <Border Style="{StaticResource FieldShell}">
+                    <DockPanel>
+                        <ContentControl Style="{StaticResource FieldIcon}"><ui:SymbolIcon Symbol="Link24" /></ContentControl>
+                        <TextBox x:Name="BaseUrlBox" Style="{StaticResource BareTextBox}" Padding="0,8,12,8"
+                                 t:Ui.Placeholder="https://..." />
+                    </DockPanel>
+                </Border>
+
+                <TextBlock Text="API KEY" Style="{StaticResource FieldLabel}" Margin="2,14,0,5" />
+                <Border Style="{StaticResource FieldShell}">
+                    <DockPanel>
+                        <ContentControl Style="{StaticResource FieldIcon}"><ui:SymbolIcon Symbol="Key24" /></ContentControl>
+                        <Button DockPanel.Dock="Right" x:Name="KeyRevealBtn" Style="{StaticResource CloseIconButton}"
+                                Width="34" Height="30" Margin="0,0,4,0" ToolTip="显示 / 隐藏" Click="KeyReveal_Click">
+                            <ui:SymbolIcon x:Name="KeyRevealIcon" Symbol="Eye24" FontSize="15" />
+                        </Button>
+                        <Grid>
+                            <PasswordBox x:Name="ApiKeyBox" Style="{StaticResource BarePasswordBox}"
+                                         FontFamily="{StaticResource MonoFont}" Padding="0,8,6,8" />
+                            <TextBox x:Name="ApiKeyPlain" Style="{StaticResource BareTextBox}" Visibility="Collapsed"
+                                     FontFamily="{StaticResource MonoFont}" Padding="0,8,6,8" />
+                        </Grid>
+                    </DockPanel>
+                </Border>
+
+                <TextBlock Text="MODEL" Style="{StaticResource FieldLabel}" Margin="2,14,0,5" />
+                <Border Style="{StaticResource FieldShell}">
+                    <DockPanel>
+                        <ContentControl Style="{StaticResource FieldIcon}"><ui:SymbolIcon Symbol="DeveloperBoard24" /></ContentControl>
+                        <ComboBox x:Name="ModelPresetCombo" Style="{StaticResource InlineComboBox}" MinWidth="170" MaxWidth="260"
+                                  FontFamily="{StaticResource MonoFont}"
+                                  SelectionChanged="ModelPreset_SelectionChanged" />
+                        <Border Width="1" Margin="2,8" Background="{DynamicResource LineBrush}" />
+                        <TextBox x:Name="ModelBox" Style="{StaticResource BareTextBox}" Padding="10,8,12,8"
+                                 FontFamily="{StaticResource MonoFont}" TextChanged="ModelBox_TextChanged" />
+                    </DockPanel>
+                </Border>
+                <DockPanel Margin="0,7,0,0">
+                    <Button DockPanel.Dock="Right" Style="{StaticResource BrandChipButton}" FontSize="11" Padding="9,4"
+                            Click="FetchModels_Click" VerticalAlignment="Top">
+                        <StackPanel Orientation="Horizontal">
+                            <ui:SymbolIcon Symbol="ArrowSync24" FontSize="12" />
+                            <TextBlock Text="获取模型列表" Margin="4,0,0,0" />
+                        </StackPanel>
+                    </Button>
+                    <WrapPanel VerticalAlignment="Center">
+                        <TextBlock FontSize="11.5" Foreground="{DynamicResource TextFaintBrush}" Text="添加附件自动变为" VerticalAlignment="Center" />
+                        <Border Style="{StaticResource CodeChip}">
+                            <TextBlock Text="图生图" FontSize="11" FontFamily="{StaticResource MonoFont}" Foreground="{DynamicResource TextBodyBrush}" />
+                        </Border>
+                        <TextBlock FontSize="11.5" Foreground="{DynamicResource TextFaintBrush}" Text="，无附件变为" VerticalAlignment="Center" />
+                        <Border Style="{StaticResource CodeChip}">
+                            <TextBlock Text="文生图" FontSize="11" FontFamily="{StaticResource MonoFont}" Foreground="{DynamicResource TextBodyBrush}" />
+                        </Border>
+                    </WrapPanel>
+                </DockPanel>
+                <TextBlock x:Name="ModelFetchStatus" FontSize="11.5" Margin="2,5,0,0" TextWrapping="Wrap" />
+
+                <Grid Margin="0,14,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="12" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Text="BACKGROUND" Style="{StaticResource FieldLabel}" />
+                        <Border Style="{StaticResource FieldShell}">
+                            <DockPanel>
+                                <ContentControl Style="{StaticResource FieldIcon}"><ui:SymbolIcon Symbol="Board24" /></ContentControl>
+                                <ComboBox x:Name="BackgroundCombo" Style="{StaticResource InlineComboBox}"
+                                          FontFamily="{StaticResource MonoFont}">
+                                    <ComboBoxItem Content="auto · 默认" Tag="auto" IsSelected="True" />
+                                    <ComboBoxItem Content="transparent · 透明" Tag="transparent" />
+                                    <ComboBoxItem Content="opaque · 实心" Tag="opaque" />
+                                </ComboBox>
+                            </DockPanel>
+                        </Border>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Text="MODERATION" Style="{StaticResource FieldLabel}" />
+                        <Border Style="{StaticResource FieldShell}">
+                            <DockPanel>
+                                <ContentControl Style="{StaticResource FieldIcon}"><ui:SymbolIcon Symbol="ShieldCheckmark24" /></ContentControl>
+                                <ComboBox x:Name="ModerationCombo" Style="{StaticResource InlineComboBox}"
+                                          FontFamily="{StaticResource MonoFont}">
+                                    <ComboBoxItem Content="auto · 默认" Tag="auto" IsSelected="True" />
+                                    <ComboBoxItem Content="low · 宽松" Tag="low" />
+                                </ComboBox>
+                            </DockPanel>
+                        </Border>
+                    </StackPanel>
+                </Grid>
+
+                <!-- Output Compression（JPEG / WEBP 时生效） -->
+                <Grid Margin="2,14,0,2">
+                    <TextBlock Text="OUTPUT COMPRESSION（JPEG / WEBP 有效）" Style="{StaticResource FieldLabel}" Margin="0" />
+                    <TextBlock x:Name="CompressionLabel" Text="80" FontSize="12" FontFamily="{StaticResource MonoFont}"
+                               HorizontalAlignment="Right" Foreground="{DynamicResource Brand600Brush}" />
+                </Grid>
+                <Slider x:Name="CompressionSlider" Minimum="0" Maximum="100" Value="80"
+                        IsSnapToTickEnabled="True" TickFrequency="1"
+                        ValueChanged="CompressionSlider_Changed" />
+
+                <Grid Margin="0,10,0,0">
+                    <TextBlock x:Name="SaveStatus" FontSize="12" FontWeight="Medium" VerticalAlignment="Center"
+                               Foreground="{DynamicResource SuccessBrush}" />
+                    <Button HorizontalAlignment="Right" Content="保存到本地" Style="{StaticResource BrandChipButton}"
+                            Click="Save_Click" />
+                </Grid>
+
+                <!-- ============ 习惯配置 ============ -->
+                <StackPanel Orientation="Horizontal" Margin="0,26,0,12">
+                    <ui:SymbolIcon Symbol="Clock24" FontSize="14" Foreground="{DynamicResource TextFaintBrush}" />
+                    <TextBlock Text="习惯配置" Style="{StaticResource SectionTitle}" Margin="6,0,0,0" />
+                </StackPanel>
+                <Border Style="{StaticResource OptionRow}" MouseLeftButtonUp="OptionRow_Click" Tag="{Binding ElementName=ClearOnSubmitToggle}">
+                    <DockPanel>
+                        <ui:ToggleSwitch x:Name="ClearOnSubmitToggle" DockPanel.Dock="Right" VerticalAlignment="Center"
+                                         Checked="Opt_Changed" Unchecked="Opt_Changed" />
+                        <StackPanel Margin="0,0,12,0">
+                            <TextBlock Text="提交任务后清空输入框" Style="{StaticResource RowTitle}" />
+                            <TextBlock Text="提交成功后会清空 Prompt 和参考图。" Style="{StaticResource RowDesc}" />
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+                <Border Style="{StaticResource OptionRow}" Margin="0,8,0,0" MouseLeftButtonUp="OptionRow_Click" Tag="{Binding ElementName=PersistPromptToggle}">
+                    <DockPanel>
+                        <ui:ToggleSwitch x:Name="PersistPromptToggle" DockPanel.Dock="Right" VerticalAlignment="Center"
+                                         Checked="Opt_Changed" Unchecked="Opt_Changed" />
+                        <StackPanel Margin="0,0,12,0">
+                            <TextBlock Text="重启后加载上次的 Prompt" Style="{StaticResource RowTitle}" />
+                            <TextBlock Text="关闭后下次启动 Prompt 输入框为空。" Style="{StaticResource RowDesc}" />
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+
+                <!-- ============ 外观 ============ -->
+                <StackPanel Orientation="Horizontal" Margin="0,26,0,12">
+                    <ui:SymbolIcon Symbol="WeatherSunny24" FontSize="14" Foreground="{DynamicResource TextFaintBrush}" />
+                    <TextBlock Text="外观" Style="{StaticResource SectionTitle}" Margin="6,0,0,0" />
+                </StackPanel>
+                <Border Style="{StaticResource MutedBlock}">
+                    <StackPanel>
+                        <TextBlock Text="明暗模式" Style="{StaticResource RowTitle}" Margin="0,0,0,9" />
+                        <Border Background="{DynamicResource SurfaceSunkenBrush}" BorderBrush="{DynamicResource LineBrush}"
+                                BorderThickness="1" CornerRadius="12" Padding="4">
+                            <UniformGrid Columns="3">
+                                <RadioButton x:Name="ThemeLight" Content="亮" GroupName="theme"
+                                             Style="{StaticResource ThemeSegmentRadio}" Checked="Opt_Changed" />
+                                <RadioButton x:Name="ThemeDark" Content="暗" GroupName="theme" Margin="4,0"
+                                             Style="{StaticResource ThemeSegmentRadio}" Checked="Opt_Changed" />
+                                <RadioButton x:Name="ThemeSystem" Content="跟随系统" GroupName="theme"
+                                             Style="{StaticResource ThemeSegmentRadio}" Checked="Opt_Changed" />
+                            </UniformGrid>
+                        </Border>
+
+                        <TextBlock Text="主题色" Style="{StaticResource RowTitle}" Margin="0,16,0,9" />
+                        <!-- 色卡由代码按 ThemeService.Accents 生成 -->
+                        <UniformGrid x:Name="AccentGrid" Rows="1" Margin="-3,0" />
+                    </StackPanel>
+                </Border>
+
+                <!-- ============ 请求设置 ============ -->
+                <StackPanel Orientation="Horizontal" Margin="0,26,0,12">
+                    <ui:SymbolIcon Symbol="Flash24" FontSize="14" Foreground="{DynamicResource TextFaintBrush}" />
+                    <TextBlock Text="请求设置" Style="{StaticResource SectionTitle}" Margin="6,0,0,0" />
+                </StackPanel>
+                <Border Style="{StaticResource MutedBlock}">
+                    <StackPanel>
+                        <TextBlock Text="请求超时（秒）" Style="{StaticResource RowTitle}" Margin="0,0,0,7" />
+                        <Border Style="{StaticResource FieldShell}" Background="{DynamicResource SurfaceBrush}">
+                            <TextBox x:Name="TimeoutBox" Style="{StaticResource BareTextBox}" Padding="12,8"
+                                     FontFamily="{StaticResource MonoFont}" MaxLength="4"
+                                     PreviewTextInput="TimeoutBox_PreviewTextInput" LostFocus="TimeoutBox_LostFocus" />
+                        </Border>
+                        <TextBlock Text="单个请求最长等待时间（10 – 3600）。4K / pro 模型代理回包慢，建议 ≥ 120s。"
+                                   Style="{StaticResource RowDesc}" Margin="0,7,0,0" />
+                    </StackPanel>
+                </Border>
+
+                <!-- ============ 命令行预填（对应网页版「链接预填」） ============ -->
+                <StackPanel Orientation="Horizontal" Margin="0,26,0,12">
+                    <ui:SymbolIcon Symbol="Link24" FontSize="14" Foreground="{DynamicResource TextFaintBrush}" />
+                    <TextBlock Text="命令行预填" Style="{StaticResource SectionTitle}" Margin="6,0,0,0" />
+                </StackPanel>
+                <Border Style="{StaticResource MutedBlock}">
+                    <StackPanel>
+                        <TextBlock FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource TextBodyBrush}"
+                                   Text="支持通过命令行参数在启动时自动填充配置，便于分享预设快捷方式：" />
+                        <StackPanel Margin="0,8,0,0" TextElement.FontSize="11.5">
+                            <StackPanel.Resources>
+                                <Style TargetType="Border" BasedOn="{StaticResource CodeChip}">
+                                    <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+                                    <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
+                                    <Setter Property="BorderThickness" Value="1" />
+                                    <Setter Property="Margin" Value="0,0,6,0" />
+                                </Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="FontFamily" Value="{StaticResource MonoFont}" />
+                                    <Setter Property="VerticalAlignment" Value="Center" />
+                                    <Setter Property="Foreground" Value="{DynamicResource TextBodyBrush}" />
+                                </Style>
+                            </StackPanel.Resources>
+                            <WrapPanel Margin="0,0,0,5"><Border><TextBlock Text="--baseurl=" /></Border><TextBlock Text="Base URL" /></WrapPanel>
+                            <WrapPanel Margin="0,0,0,5"><Border><TextBlock Text="--apiKey=" /></Border><TextBlock Text="API Key" /></WrapPanel>
+                            <WrapPanel Margin="0,0,0,5"><Border><TextBlock Text="--model=" /></Border><TextBlock Text="模型" /></WrapPanel>
+                            <WrapPanel>
+                                <Border><TextBlock Text="--size=" /></Border><TextBlock Text="尺寸 ·  " />
+                                <Border><TextBlock Text="--n=" /></Border><TextBlock Text="张数 ·  " />
+                                <Border><TextBlock Text="--quality=" /></Border><TextBlock Text="质量" />
+                            </WrapPanel>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- ============ 数据管理 ============ -->
+                <StackPanel Orientation="Horizontal" Margin="0,26,0,12">
+                    <ui:SymbolIcon Symbol="Database24" FontSize="14" Foreground="{DynamicResource TextFaintBrush}" />
+                    <TextBlock Text="数据管理" Style="{StaticResource SectionTitle}" Margin="6,0,0,0" />
+                </StackPanel>
+                <Border CornerRadius="12" Padding="14,12" BorderThickness="1"
+                        Background="{DynamicResource RoseSoftBrush}" BorderBrush="{DynamicResource RoseLineBrush}">
+                    <StackPanel>
+                        <TextBlock Text="清除所有本地数据" FontSize="13.5" FontWeight="Medium"
+                                   Foreground="{DynamicResource Rose600Brush}" />
+                        <TextBlock FontSize="12" Margin="0,4,0,12" TextWrapping="Wrap" LineHeight="18"
+                                   Foreground="{DynamicResource Rose600Brush}" Opacity="0.8"
+                                   Text="清除保存的配置（API URL / Key / 模型 / 上次 Prompt / 各开关）和历史记录，并恢复初始状态。" />
+                        <!-- 二次确认（对应网页 confirm()） -->
+                        <Grid x:Name="ClearConfirmPanel" Visibility="Collapsed" Margin="0,0,0,8">
+                            <TextBlock Text="确定要清除全部数据吗？此操作不可撤销。" FontSize="12" FontWeight="SemiBold"
+                                       VerticalAlignment="Center" Foreground="{DynamicResource Rose600Brush}" />
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                <Button Content="取消" Style="{StaticResource DangerGhostButton}" Click="ClearCancel_Click" Margin="0,0,6,0" />
+                                <Button Content="确认清除" Style="{StaticResource BtnBase}" Click="ClearConfirm_Click"
+                                        Background="{DynamicResource Rose600Brush}" Foreground="White" BorderThickness="0"
+                                        FontSize="12" Padding="12,5" t:Ui.CornerRadius="7" />
+                            </StackPanel>
+                        </Grid>
+                        <Button x:Name="ClearAllBtn" Content="清除并重置" Click="ClearAll_Click" HorizontalAlignment="Stretch"
+                                Style="{StaticResource BtnBase}" Padding="12,8" t:Ui.CornerRadius="9"
+                                Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource RoseLineBrush}"
+                                Foreground="{DynamicResource Rose600Brush}" />
+                    </StackPanel>
+                </Border>
+
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</ui:FluentWindow>
